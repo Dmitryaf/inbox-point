@@ -19,7 +19,9 @@ it('keeps a report with requests but no menu actions and preserves missing last-
   expect(
     screen.getByText('За этот период действий меню пока нет.'),
   ).toBeDefined();
-  expect(screen.getByText('За этот период обращений пока нет.')).toBeDefined();
+  expect(
+    screen.getByText('Время последнего обращения недоступно.'),
+  ).toBeDefined();
   expect(screen.queryByText('Пока нет активности')).toBeNull();
 });
 

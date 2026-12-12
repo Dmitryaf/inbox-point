@@ -51,7 +51,7 @@ export function AnalyticsPage() {
         </div>
       </div>
       {query.isFetching ? (
-        <section className="card" role="status">
+        <section className={`card ${styles.loading}`} role="status">
           <p>Загружаем аналитику…</p>
         </section>
       ) : query.isError ? (

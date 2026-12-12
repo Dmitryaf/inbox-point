@@ -25,3 +25,23 @@ it.each([7, 30, 90])(
     );
   },
 );
+it.each([
+  [1, [0, 1]],
+  [3, [0, 1, 3]],
+] as const)(
+  'uses integer ticks at the correct height for a maximum of %i',
+  (requests, values) => {
+    const { container } = render(
+      <AnalyticsActivity
+        daily={[{ date: '2026-09-05', requests, menuActions: 0 }]}
+      />,
+    );
+    const labels = [...container.querySelectorAll('svg g text')];
+    expect(labels.map((node) => Number(node.textContent))).toEqual(values);
+    labels.forEach((node, index) =>
+      expect(Number(node.getAttribute('y'))).toBeCloseTo(
+        195 - (160 * values[index]!) / requests,
+      ),
+    );
+  },
+);

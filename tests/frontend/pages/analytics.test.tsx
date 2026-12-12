@@ -27,6 +27,9 @@ it('preserves original report, filters, channel columns, chart and precise daily
   }
   renderApp('/analytics');
   await screen.findByRole('article', { name: 'Отчёт об использовании' });
+  expect(
+    screen.getByText(/Последнее обращение.*10:00 UTC/u).closest('header'),
+  ).toBeTruthy();
   expect(screen.getByText('Записаться на пробное')).toBeDefined();
   expect(screen.queryByText('custom:synthetic-id')).toBeNull();
   expect(screen.getByLabelText('Использование каналов').textContent).toContain(

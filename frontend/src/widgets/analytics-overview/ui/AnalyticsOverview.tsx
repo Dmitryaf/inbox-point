@@ -8,13 +8,11 @@ export function AnalyticsOverview({ report }: { report: AnalyticsReport }) {
       (action) => action.key === 'handoff' || action.key === 'new_question',
     )
     .reduce((sum, action) => sum + action.count, 0);
-  const lastRequest = report.lastRequestAt
-    ? new Intl.DateTimeFormat('ru-RU', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: 'UTC',
-      }).format(new Date(report.lastRequestAt))
-    : '';
+  const time = new Intl.DateTimeFormat('ru-RU', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC',
+  });
   return (
     <article
       className={styles['analytics-overview']}
@@ -23,6 +21,10 @@ export function AnalyticsOverview({ report }: { report: AnalyticsReport }) {
     >
       <header className={styles['analytics-summary']}>
         <h2>Использование за период</h2>
+        <p className={styles.muted}>
+          {time.format(new Date(report.recordedSince))} —{' '}
+          {time.format(new Date(report.observedAt))} UTC
+        </p>
         <dl className={styles['usage-totals']}>
           <div>
             <dt>Обращения</dt>
@@ -37,6 +39,13 @@ export function AnalyticsOverview({ report }: { report: AnalyticsReport }) {
             </dd>
           </div>
         </dl>
+        <p className={styles.muted}>
+          {report.lastRequestAt
+            ? `Последнее обращение за период — ${time.format(new Date(report.lastRequestAt))} UTC`
+            : report.summary.requests > 0
+              ? 'Время последнего обращения недоступно.'
+              : 'За этот период обращений пока нет.'}
+        </p>
         {report.channel === 'all' && (
           <dl
             className={styles['usage-channels']}
@@ -117,9 +126,8 @@ export function AnalyticsOverview({ report }: { report: AnalyticsReport }) {
             </div>
           </dl>
           <p className={styles.muted}>
-            {lastRequest
-              ? `Последнее за период: ${lastRequest}`
-              : 'За этот период обращений пока нет.'}
+            Здесь учитываются нажатия. Клиент может открыть вопрос и не
+            отправить его. Выбор кнопки записи тоже не подтверждает запись.
           </p>
         </section>
       </div>

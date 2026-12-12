@@ -17,10 +17,10 @@ export function AnalyticsActivity({ daily }: { daily: UsageDailyCount[] }) {
   );
   const x = (index: number) =>
     48 + (index / Math.max(1, daily.length - 1)) * 604;
+  const levels = maximum === 1 ? [0, 1] : [0, Math.floor(maximum / 2), maximum];
+  const y = (value: number) => 190 - (value / maximum) * 160;
   const points = (key: 'requests' | 'menuActions') =>
-    daily
-      .map((day, index) => `${x(index)},${190 - (day[key] / maximum) * 160}`)
-      .join(' ');
+    daily.map((day, index) => `${x(index)},${y(day[key])}`).join(' ');
   const ticks = [
     ...new Set([0, Math.floor((daily.length - 1) / 2), daily.length - 1]),
   ].filter((index) => index >= 0);
@@ -40,17 +40,17 @@ export function AnalyticsActivity({ daily }: { daily: UsageDailyCount[] }) {
         role="img"
         aria-label="Динамика действий меню и обращений. Точные значения доступны в таблице ниже."
       >
-        {[0, 0.5, 1].map((fraction) => (
-          <g key={fraction}>
+        {levels.map((level) => (
+          <g key={level}>
             <line
               x1="48"
               x2="652"
-              y1={190 - fraction * 160}
-              y2={190 - fraction * 160}
+              y1={y(level)}
+              y2={y(level)}
               className={styles['grid-line']}
             />
-            <text x="38" y={195 - fraction * 160} textAnchor="end">
-              {Math.round(maximum * fraction)}
+            <text x="38" y={y(level) + 5} textAnchor="end">
+              {level}
             </text>
           </g>
         ))}
