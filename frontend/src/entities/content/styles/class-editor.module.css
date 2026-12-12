@@ -119,3 +119,36 @@
   flex: 0 0 1rem;
   margin: 0;
 }
+.group-data {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.class-list-item small {
+  max-width: 48%;
+}
+.pin,
+.pinned {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .pin {
+    display: inline-flex;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .pinned {
+    display: block;
+    position: sticky;
+    top: 1rem;
+    margin-top: 1rem;
+    max-height: calc(100dvh - 8rem);
+    overflow: auto;
+  }
+}

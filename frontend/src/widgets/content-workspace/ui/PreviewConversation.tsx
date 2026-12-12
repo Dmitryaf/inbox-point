@@ -13,7 +13,11 @@ export function PreviewConversation({
   navigate: (action: string) => void;
 }) {
   return (
-    <div className={styles['message-preview']} aria-label="Пример переписки">
+    <div
+      className={styles['message-preview']}
+      role="group"
+      aria-label="Пример переписки"
+    >
       <article className={styles['preview-response']} aria-live="polite">
         <p className={styles['preview-service-message']}>{text}</p>
         {response.applicationLabel ? (
@@ -33,6 +37,7 @@ export function PreviewConversation({
       {rows.length > 0 && (
         <div
           className={styles['message-preview-buttons']}
+          role="group"
           aria-label="Кнопки бота"
         >
           {rows.map((row, index) => (

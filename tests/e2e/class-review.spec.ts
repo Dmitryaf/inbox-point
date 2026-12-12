@@ -85,7 +85,7 @@ for (const width of [390, 1440]) {
     await page.reload();
     await page.locator('[class*="_class-list-item_"]').click();
     await page
-      .getByRole('button', { name: 'Новая группа Набор открыт' })
+      .getByRole('button', { name: 'Новая группа Пн/Ср 20:00 Набор открыт' })
       .click();
     await expect(page.getByLabel('Дни и время занятий')).toHaveValue(
       'Пн/Ср 20:00',
@@ -98,7 +98,7 @@ for (const width of [390, 1440]) {
     page.once('dialog', (dialog) => dialog.accept());
     await remove.click();
     await expect(
-      page.getByRole('button', { name: 'Новая группа Набор открыт' }),
+      page.getByRole('button', { name: /^Новая группа/u }),
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
     await expect(page.getByText('Все изменения сохранены')).toBeVisible();
@@ -106,7 +106,7 @@ for (const width of [390, 1440]) {
     await page.locator('[class*="_class-list-item_"]').click();
     await expect(page.locator('[class*="_class-list-item_"]')).toHaveCount(1);
     await expect(page.locator('[class*="_class-list-item_"]')).toHaveText(
-      'НачинающиеНабор открыт',
+      'НачинающиеПн 19:00Набор открыт',
     );
     expect(content.groups.map((group) => group.id)).toEqual(['ready']);
   });

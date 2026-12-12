@@ -73,6 +73,9 @@ for (const width of [390, 1280]) {
       'Бачата для начинающих — вечерняя группа с дополнительной практикой';
     await page.getByLabel('Название группы', { exact: true }).fill(title);
     await page.getByLabel('Название группы', { exact: true }).press('Tab');
+    const description = page.getByLabel('Короткое описание группы');
+    await expect(description).toBeFocused();
+    await description.press('Tab');
     await expect(
       page.getByLabel('Дни и время занятий', { exact: true }),
     ).toBeFocused();

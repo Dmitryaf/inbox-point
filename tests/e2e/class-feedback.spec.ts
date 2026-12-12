@@ -66,6 +66,30 @@ for (const width of [390, 1440]) {
     await expect(
       page.getByRole('region', { name: 'Запись в группу' }),
     ).toContainText('бот покажет кнопку');
+    await page.getByLabel('Направление', { exact: true }).focus();
+    const bar = page.locator('[class*="_save-bar_"]');
+    const saveButton = bar.getByRole('button', {
+      name: 'Сохранить',
+      exact: true,
+    });
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const focused = page.locator(':focus');
+      if (await saveButton.evaluate((el) => el === document.activeElement)) {
+        break;
+      }
+      await expect.poll(() => gap(focused, bar)).toBeGreaterThanOrEqual(0);
+    }
+    await expect(saveButton).toBeFocused();
+    if (width >= 1100) {
+      await page.getByRole('button', { name: 'Показать рядом' }).click();
+      const description = page.getByLabel('Короткое описание группы');
+      await description.fill('Пробное занятие');
+      await expect(page.getByLabel('Пример переписки')).toContainText(
+        'Пробное занятие',
+      );
+      await page.getByRole('button', { name: 'Скрыть предпросмотр' }).click();
+    }
     await page.getByRole('button', { name: 'Добавить ключевое слово' }).click();
     const keyword = page.getByLabel('Слово или фраза 1');
     await keyword.fill('Тестовая группа');

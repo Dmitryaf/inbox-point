@@ -35,6 +35,11 @@ it('edits and saves the price reached through the customer menu', async () => {
   expect(screen.getByLabelText('Пример переписки').textContent).toContain(
     '750 ₽',
   );
+  click('Редактирование');
+  click('Предпросмотр');
+  expect(screen.getByLabelText('Пример переписки').textContent).toContain(
+    '750 ₽',
+  );
   click('Меню');
   click('Адрес');
   click('Меню');
@@ -55,6 +60,9 @@ it('writes the whole original document and reads it again after reopening', asyn
   changeName('Новое название');
   save();
   await screen.findByText('Все изменения сохранены');
+  changeName('Следующая правка');
+  expect(screen.queryByText(/Информация сохранена\./)).toBeNull();
+  changeName('Новое название');
   expect(api.submissions).toHaveLength(1);
   expect(api.submissions[0]).toEqual({
     version: contentFixture().version,

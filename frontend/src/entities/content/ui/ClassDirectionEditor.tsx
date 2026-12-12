@@ -50,7 +50,10 @@ export function ClassDirectionEditor(
           type="button"
           onClick={() => open('group', group.id)}
         >
-          <strong>{group.name || 'Новая группа'}</strong>
+          <span className={styles['group-data']}>
+            <strong>{group.name || 'Новая группа'}</strong>
+            {group.meetings.filter(Boolean).join(' · ')}
+          </span>
           <small>
             {group.review
               ? 'Заполните данные группы'

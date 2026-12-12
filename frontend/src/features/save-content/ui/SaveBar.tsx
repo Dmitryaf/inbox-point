@@ -1,12 +1,14 @@
 import styles from '@frontend/features/save-content/styles/save-bar.module.css';
 
 export function SaveBar({
+  barRef,
   dirty,
   saving,
   restoring = false,
   validationMessage,
   onSave,
 }: {
+  barRef?: React.Ref<HTMLDivElement>;
   dirty: boolean;
   saving: boolean;
   restoring?: boolean;
@@ -20,7 +22,7 @@ export function SaveBar({
       : validationMessage ||
         (dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены');
   return (
-    <div className={styles['save-bar']}>
+    <div ref={barRef} className={styles['save-bar']}>
       <div>
         <span className={styles['save-bar-label']}>
           Сохранятся изменения во всех разделах

@@ -4,7 +4,6 @@ import { clientPreview } from '@frontend-common/entities/content/lib/client-prev
 import {
   addressButton,
   pricesButton,
-  scheduleButton,
 } from '@core/application/client-information';
 import type { OpenClass } from '@frontend/entities/content/model/editor-props';
 import {
@@ -12,6 +11,7 @@ import {
   type InformationProps,
 } from '@frontend/entities/content/ui/InformationEditor';
 import styles from '@frontend/widgets/content-workspace/styles/content-preview.module.css';
+import { PreviewEditLinks } from './PreviewEditLinks';
 import { PreviewConversation } from './PreviewConversation';
 
 export function ContentPreview({
@@ -19,16 +19,20 @@ export function ContentPreview({
   start,
   editing,
   onEditClass,
+  onNavigate,
+  onEditSection,
 }: {
   draft: ContentDraft;
-  start: { action: string; sequence: number };
+  start: { action: string; sequence: number; reset?: boolean };
+  onNavigate?: (action: string) => void;
+  onEditSection?: (section: 'faq' | 'custom', id: string) => void;
   editing?: Pick<InformationProps, 'edit' | 'issues'>;
   onEditClass?: OpenClass;
 }) {
   const [action, setAction] = useState(start.action);
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
-  const [family, operation, targetId] = action.split(':');
+  const [family, operation] = action.split(':');
   const field =
     action === `reply:${pricesButton}` ||
     (family === 'classes' && operation === 'prices')
@@ -53,26 +57,12 @@ export function ContentPreview({
     if (next !== action) {
       moveFocus.current = true;
       setAction(next);
+      onNavigate?.(next);
     }
   }
   const { response, buttonRows, empty } = clientPreview(draft, action);
   const blankAnswer = editing && field && !draft[field].trim();
   const rows = blankAnswer && family === 'reply' ? [] : buttonRows;
-  const classTarget =
-    family === 'classes' && targetId && operation === 'direction'
-      ? {
-          type: 'direction' as const,
-          id: targetId,
-          label: 'Изменить направление',
-        }
-      : family === 'classes' &&
-          targetId &&
-          ['group', 'times', 'signup', 'question'].includes(operation ?? '')
-        ? { type: 'group' as const, id: targetId, label: 'Изменить группу' }
-        : action === `reply:${scheduleButton}` ||
-            (family === 'classes' && !field)
-          ? { type: 'direction' as const, id: '', label: 'Изменить расписание' }
-          : undefined;
   return (
     <section
       className={`card ${styles.card}`}
@@ -95,6 +85,11 @@ export function ContentPreview({
       >
         Начать с меню
       </button>
+      {start.reset && (
+        <p role="status">
+          Этот ответ больше не доступен. Открыто главное меню.
+        </p>
+      )}
       {empty && (
         <p className={styles.empty}>
           Заполните разделы — здесь появится будущий ответ.
@@ -124,15 +119,12 @@ export function ContentPreview({
           </div>
         )}
       </div>
-      {onEditClass && classTarget && (
-        <button
-          type="button"
-          className={`secondary-button ${styles['edit-class']}`}
-          onClick={() => onEditClass(classTarget.type, classTarget.id)}
-        >
-          {classTarget.label}
-        </button>
-      )}
+      <PreviewEditLinks
+        action={action}
+        draft={draft}
+        onEditClass={onEditClass}
+        onEditSection={onEditSection}
+      />
     </section>
   );
 }

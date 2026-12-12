@@ -81,6 +81,18 @@ export function ClassGroupEditor(
         placeholder="Например, Начинающие"
         onChange={(event) => update({ ...group, name: event.target.value })}
       />
+      <label htmlFor={`group-description-${group.id}`}>
+        Короткое описание группы
+      </label>
+      <textarea
+        id={`group-description-${group.id}`}
+        value={group.description}
+        rows={3}
+        maxLength={1000}
+        onChange={(event) =>
+          update({ ...group, description: event.target.value })
+        }
+      />
       <label htmlFor={`group-time-${group.id}-0`}>Дни и время занятий</label>
       <textarea
         id={`group-time-${group.id}-0`}
@@ -118,20 +130,6 @@ export function ClassGroupEditor(
           Удалить группу
         </button>
       </div>
-      <section className={styles['class-card']}>
-        <label htmlFor={`group-description-${group.id}`}>
-          Короткое описание группы
-        </label>
-        <textarea
-          id={`group-description-${group.id}`}
-          value={group.description}
-          rows={3}
-          maxLength={1000}
-          onChange={(event) =>
-            update({ ...group, description: event.target.value })
-          }
-        />
-      </section>
     </div>
   );
 }

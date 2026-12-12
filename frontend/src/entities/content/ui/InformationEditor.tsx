@@ -1,3 +1,4 @@
+import { isSectionVisible } from '@frontend-common/entities/content/model/content-draft';
 import type {
   ContentDraft,
   ContentValidationIssue,
@@ -30,7 +31,13 @@ export function InformationEditor({
             <summary>
               <strong>{id === 'prices' ? 'Цены' : 'Адрес'}</strong>
               <span className={styles['summary-meta']}>
-                <small>{draft[id].trim() ? 'Заполнено' : 'Не заполнено'}</small>
+                <small>
+                  {!draft[id].trim()
+                    ? 'Не заполнено'
+                    : isSectionVisible(draft, id)
+                      ? 'Заполнено'
+                      : 'Скрыто в меню'}
+                </small>
                 <span
                   className={styles['disclosure-chevron']}
                   aria-hidden="true"

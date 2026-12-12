@@ -10,6 +10,7 @@ import styles from '@frontend/entities/content/styles/class-editor.module.css';
 
 export function ClassScheduleEditor(
   props: ContentEditorProps & {
+    renderPreview?: (action: string) => React.ReactNode;
     preview: (action: string) => void;
     initialTarget?: { type: Parameters<OpenClass>[0]; id: string };
   },
@@ -18,6 +19,7 @@ export function ClassScheduleEditor(
   const [target, setTarget] = useState(
     props.initialTarget ?? { type: 'direction', id: '' },
   );
+  const [pinned, setPinned] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const focus = useRef(false);
   useLayoutEffect(() => {
@@ -69,12 +71,31 @@ export function ClassScheduleEditor(
           : (direction?.name ?? (reviewing ? 'Старое расписание' : 'Занятия'))}
       </h2>
       {group ? (
-        <ClassGroupEditor
-          key={group.id}
-          {...props}
-          groupId={group.id}
-          open={open}
-        />
+        <>
+          {props.renderPreview && (
+            <button
+              className={`secondary-button ${styles.pin}`}
+              type="button"
+              aria-pressed={pinned}
+              onClick={() => setPinned(!pinned)}
+            >
+              {pinned ? 'Скрыть предпросмотр' : 'Показать рядом'}
+            </button>
+          )}
+          <div className={pinned ? styles.split : undefined}>
+            <ClassGroupEditor
+              key={group.id}
+              {...props}
+              groupId={group.id}
+              open={open}
+            />
+            {pinned && (
+              <div className={styles.pinned}>
+                {props.renderPreview?.(`classes:group:${group.id}`)}
+              </div>
+            )}
+          </div>
+        </>
       ) : direction ? (
         <ClassDirectionEditor
           key={direction.id}

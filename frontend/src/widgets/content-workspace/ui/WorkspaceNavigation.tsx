@@ -63,11 +63,11 @@ export function WorkspaceNavigation({
             }}
           >
             <option disabled value="">
-              Перейти к разделу
+              Выбрать
             </option>
             {editorSections.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.label}
+                {item.id === 'custom' ? 'Кнопки' : item.label}
               </option>
             ))}
           </select>

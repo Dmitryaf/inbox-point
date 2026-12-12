@@ -34,3 +34,8 @@
   color: var(--color-attention);
   font-weight: 600;
 }
+@media (max-height: 32rem) {
+  .save-bar {
+    position: static;
+  }
+}
