@@ -1,0 +1,37 @@
+.navigation {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-small);
+}
+.navigation > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+}
+.navigation time {
+  color: var(--color-text-muted);
+  margin-inline-start: auto;
+}
+.navigation a {
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+.incidents {
+  background: var(--color-attention-soft);
+  color: var(--color-attention);
+  border-radius: inherit;
+  font-size: var(--font-size-body);
+}
+.incidents a {
+  color: inherit;
+  margin-inline-start: auto;
+}
+@media (max-width: 600px) {
+  .navigation time,
+  .incidents a {
+    margin-inline-start: 0;
+  }
+}

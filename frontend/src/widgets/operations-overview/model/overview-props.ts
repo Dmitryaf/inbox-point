@@ -1,16 +1,16 @@
 import type {
   OperationsStatus,
+  DeliveryIncident,
   OperatorActionResolution,
 } from '@frontend-common/entities/operations/model/types';
 export interface OverviewProps {
   status: OperationsStatus;
-  statusUnavailable: boolean;
   pendingDeliveryId: string;
   pendingOperatorActionId: string;
   pendingInboundEventId: string;
-  onRetryDelivery: (id: string) => void;
+  onRetryDelivery: (incident: DeliveryIncident) => void;
   onResolveDelivery: (
-    id: string,
+    incident: DeliveryIncident,
     resolution: 'not_received' | 'received',
   ) => void;
   onResolveOperatorAction: (

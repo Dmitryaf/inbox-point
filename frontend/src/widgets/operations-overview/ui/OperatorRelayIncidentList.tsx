@@ -28,7 +28,9 @@ export function OperatorRelayIncidentList({
       className={styles['delivery-incidents']}
       aria-labelledby="operator-relay-incidents-title"
     >
-      <h3 id="operator-relay-incidents-title">Действия в Telegram</h3>
+      <h3 id="operator-relay-incidents-title" tabIndex={-1}>
+        Действия в Telegram
+      </h3>
       <p>Проверьте ситуацию и выберите доступное безопасное действие.</p>
       <ol>
         {incidents.map((incident) => (

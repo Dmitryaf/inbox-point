@@ -20,7 +20,7 @@ export function InboundEventIncidentList({
       className={styles['delivery-incidents']}
       aria-labelledby="inbound-event-incidents-title"
     >
-      <h3 id="inbound-event-incidents-title">
+      <h3 id="inbound-event-incidents-title" tabIndex={-1}>
         Необработанные сообщения и действия
       </h3>
       <p>

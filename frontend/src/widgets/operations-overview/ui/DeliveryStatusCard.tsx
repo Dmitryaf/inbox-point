@@ -28,12 +28,12 @@ export function DeliveryStatusCard({
           <dd>{deliveries.pending}</dd>
         </div>
         <div>
-          <dt>Не доставлены</dt>
+          <dt>Проблемы с доставкой</dt>
           <dd>{deliveries.failed}</dd>
         </div>
         {deliveries.uncertain > 0 && (
           <div>
-            <dt>Требуют ручной проверки</dt>
+            <dt>Из них требуют проверки</dt>
             <dd>{deliveries.uncertain}</dd>
           </div>
         )}

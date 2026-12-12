@@ -40,7 +40,7 @@ export function OperationsAttentionPanel(props: OverviewProps) {
       aria-live="polite"
     >
       <header className={styles['attention-panel-heading']}>
-        <h2 id="attention-title">
+        <h2 id="attention-title" tabIndex={-1}>
           {operational ? 'Требует внимания' : 'Закончите подключение'}
         </h2>
         <p>

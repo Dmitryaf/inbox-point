@@ -7,7 +7,7 @@ import base from '@frontend/widgets/operations-overview/styles/status-card.modul
 import styles from '@frontend/widgets/operations-overview/styles/channel-status-card.module.css';
 import { ChannelDiagnostics } from './ChannelDiagnostics';
 
-const states = {
+export const channelStates = {
   configuration_missing: ['Нужно подключить', 'attention'],
   not_configured: ['Не настроен', 'neutral'],
   poll_failed: ['Ошибка связи', 'attention'],
@@ -25,7 +25,7 @@ export function ChannelStatusCard({
   intake: ClientIntakeOperationsStatus;
   name: string;
 }) {
-  const [label, tone] = states[channel.state];
+  const [label, tone] = channelStates[channel.state];
   return (
     <article className={base['status-card']}>
       <div className={base['status-card-heading']}>

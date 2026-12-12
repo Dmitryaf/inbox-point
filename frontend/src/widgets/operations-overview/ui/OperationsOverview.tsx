@@ -8,20 +8,18 @@ import { InboundEventStatusCard } from './InboundEventStatusCard';
 import { OperationsAttentionPanel } from './OperationsAttentionPanel';
 
 export function OperationsOverview(props: OverviewProps) {
-  const { status, statusUnavailable } = props;
+  const { status } = props;
   const observedAt = formatShortDateTimeWithSeconds(status.observedAt);
-  const label = statusUnavailable
-    ? 'Состояние неизвестно'
-    : status.state === 'healthy'
+  const label =
+    status.state === 'healthy'
       ? 'Всё работает'
       : status.state === 'attention'
         ? 'Нужно проверить'
         : status.outbound.mode === 'paused'
           ? 'Ответы клиентам приостановлены'
           : 'Приём обращений приостановлен';
-  const description = statusUnavailable
-    ? `Не удалось обновить состояние. Показаны последние данные от ${observedAt}.`
-    : status.state === 'healthy'
+  const description =
+    status.state === 'healthy'
       ? 'Всё работает: каналы принимают сообщения, ответы отправляются.'
       : status.state === 'attention'
         ? 'Выше показано, что не работает и что нужно сделать.'
@@ -32,10 +30,12 @@ export function OperationsOverview(props: OverviewProps) {
     <section className={styles.overview} aria-labelledby="overview-title">
       <OperationsAttentionPanel {...props} />
       <article
-        className={`${styles['service-summary']} ${statusUnavailable || status.state === 'attention' ? styles['service-summary--attention'] : ''} ${status.state === 'maintenance' ? styles['service-summary--maintenance'] : ''}`}
+        className={`${styles['service-summary']} ${status.state === 'attention' ? styles['service-summary--attention'] : ''} ${status.state === 'maintenance' ? styles['service-summary--maintenance'] : ''}`}
       >
         <div>
-          <h2 id="overview-title">{label}</h2>
+          <h2 id="overview-title" tabIndex={-1}>
+            {label}
+          </h2>
           <p className={styles['summary-description']}>{description}</p>
         </div>
         <dl className={styles['summary-facts']}>

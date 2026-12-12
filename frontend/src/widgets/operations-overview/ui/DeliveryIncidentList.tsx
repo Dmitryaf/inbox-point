@@ -11,8 +11,11 @@ export function DeliveryIncidentList({
 }: {
   incidents: readonly DeliveryIncident[];
   pendingDeliveryId: string;
-  onRetry: (id: string) => void;
-  onResolve: (id: string, resolution: 'not_received' | 'received') => void;
+  onRetry: (incident: DeliveryIncident) => void;
+  onResolve: (
+    incident: DeliveryIncident,
+    resolution: 'not_received' | 'received',
+  ) => void;
 }) {
   if (!incidents.length) {
     return null;
@@ -71,7 +74,7 @@ export function DeliveryIncidentList({
               <button
                 type="button"
                 disabled={Boolean(pendingDeliveryId)}
-                onClick={() => onRetry(incident.id)}
+                onClick={() => onRetry(incident)}
               >
                 {pendingDeliveryId === incident.id
                   ? 'Начинаем отправку…'
@@ -79,21 +82,22 @@ export function DeliveryIncidentList({
               </button>
             ) : (
               <div className={styles['delivery-resolution-actions']}>
-                <p>Сначала проверьте, было ли получено сообщение.</p>
+                <p>Если проверить не удалось, оставьте вопрос открытым.</p>
                 <button
                   className="secondary-button"
                   type="button"
                   disabled={Boolean(pendingDeliveryId)}
-                  onClick={() => onResolve(incident.id, 'received')}
+                  onClick={() => onResolve(incident, 'received')}
                 >
                   {pendingDeliveryId === incident.id
                     ? 'Сохраняем…'
                     : 'Сообщение получено'}
                 </button>
                 <button
+                  className="secondary-button"
                   type="button"
                   disabled={Boolean(pendingDeliveryId)}
-                  onClick={() => onResolve(incident.id, 'not_received')}
+                  onClick={() => onResolve(incident, 'not_received')}
                 >
                   {pendingDeliveryId === incident.id
                     ? 'Сохраняем…'

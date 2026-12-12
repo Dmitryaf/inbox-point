@@ -8,7 +8,10 @@ import {
   operatorConfirmation,
   operatorNotice,
 } from '@frontend-common/entities/operations/lib/operation-confirmation';
-import type { OperatorActionResolution } from '@frontend-common/entities/operations/model/types';
+import type {
+  DeliveryIncident,
+  OperatorActionResolution,
+} from '@frontend-common/entities/operations/model/types';
 import {
   pauseClientIntake,
   pauseOutboundDelivery,
@@ -21,6 +24,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAdminSession } from '@frontend/features/admin-auth/model/SessionProvider';
 import type { ServiceControlState } from '@frontend-common/entities/service-control/model/types';
 
+function deliveryPrompt(incident: DeliveryIncident, question: string) {
+  return [
+    incident.channel +
+      ' · ' +
+      (incident.displayName?.trim() ? incident.displayName : 'Без имени'),
+    incident.messageText,
+    question,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
 export function useOperationsActions(refresh: () => Promise<unknown>) {
   const client = useQueryClient();
   const { epoch } = useAdminSession();
@@ -37,23 +51,29 @@ export function useOperationsActions(refresh: () => Promise<unknown>) {
     inbound,
     intake,
     outbound,
-    retryDelivery: (id: string) =>
+    retryDelivery: (incident: DeliveryIncident) =>
       void delivery.run(
-        id,
-        () => retryOperationsDelivery(id),
+        incident.id,
+        () => retryOperationsDelivery(incident.id),
         'Повторная отправка началась.',
-        'Отправить этот ответ ещё раз?',
+        deliveryPrompt(incident, 'Отправить этот ответ ещё раз?'),
       ),
-    resolveDelivery: (id: string, resolution: 'not_received' | 'received') =>
+    resolveDelivery: (
+      incident: DeliveryIncident,
+      resolution: 'not_received' | 'received',
+    ) =>
       void delivery.run(
-        id,
-        () => resolveOperationsDelivery(id, resolution),
+        incident.id,
+        () => resolveOperationsDelivery(incident.id, resolution),
         resolution === 'received'
           ? 'Получение сообщения подтверждено.'
           : 'Повторная отправка началась.',
-        resolution === 'received'
-          ? 'Подтвердить, что клиент получил сообщение? Повторной отправки не будет.'
-          : 'Подтвердить, что сообщение не получено, и отправить его повторно?',
+        deliveryPrompt(
+          incident,
+          resolution === 'received'
+            ? 'Подтвердить, что клиент получил сообщение? Повторной отправки не будет.'
+            : 'Подтвердить, что сообщение не получено, и отправить его повторно?',
+        ),
       ),
     resolveOperator: (id: string, resolution: OperatorActionResolution) =>
       void operator.run(

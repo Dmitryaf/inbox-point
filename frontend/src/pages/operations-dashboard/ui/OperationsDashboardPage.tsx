@@ -1,3 +1,5 @@
+import { formatShortDateTimeWithSeconds } from '@frontend-common/shared/lib/format-date-time';
+import { OperationsNavigation } from '@frontend/widgets/operations-overview/ui/OperationsNavigation';
 import { useOperationsDashboard } from '@frontend/pages/operations-dashboard/model/use-operations-dashboard';
 import { OperationsOverview } from '@frontend/widgets/operations-overview/ui/OperationsOverview';
 import { OperatorInbox } from '@frontend/widgets/operator-inbox/ui/OperatorInbox';
@@ -10,10 +12,7 @@ export function OperationsDashboardPage() {
     useOperationsDashboard();
   const statusUnavailable =
     status.isError || status.errorUpdatedAt > status.dataUpdatedAt;
-  const deliveryIncidents = statusUnavailable
-    ? []
-    : (status.data?.deliveries.incidents ?? []);
-  const firstIncident = deliveryIncidents[0];
+  const current = statusUnavailable ? undefined : status.data;
   return (
     <section className={styles['ops-workspace']}>
       {readError && (
@@ -43,30 +42,27 @@ export function OperationsDashboardPage() {
           {status.isFetching ? 'Обновляем…' : 'Обновить'}
         </button>
       </div>
-      {firstIncident && (
-        <aside className={styles['delivery-notice']} aria-label="Сбой доставки">
-          <strong>
-            {deliveryIncidents.length > 1
-              ? `Сбои доставки: ${deliveryIncidents.length}`
-              : firstIncident.retryAllowed
-                ? `Ответ в ${firstIncident.channel} не дошёл`
-                : `Доставка ответа в ${firstIncident.channel} не подтверждена`}
-          </strong>
-          <a
-            href="#delivery-incidents-title"
-            onClick={() =>
-              document.getElementById('delivery-incidents-title')?.focus()
-            }
-          >
-            К сбоям доставки
-          </a>
-        </aside>
+      {statusUnavailable && status.data && (
+        <section className="card">
+          <h2>Состояние неизвестно</h2>
+          <p>
+            Показаны последние данные от{' '}
+            {formatShortDateTimeWithSeconds(status.data.observedAt)}. В очереди
+            было ответов: {status.data.deliveries.pending}. Перед решением по
+            сбоям повторите проверку.
+          </p>
+        </section>
+      )}
+      {current && (
+        <OperationsNavigation
+          status={current}
+          hasInbox={inbox.state.requests.length > 0}
+        />
       )}
       <OperatorInbox inbox={inbox} />
-      {status.data ? (
+      {current ? (
         <OperationsOverview
-          status={status.data}
-          statusUnavailable={statusUnavailable}
+          status={current}
           pendingDeliveryId={actions.delivery.pending}
           pendingOperatorActionId={actions.operator.pending}
           pendingInboundEventId={actions.inbound.pending}
@@ -75,7 +71,7 @@ export function OperationsDashboardPage() {
           onResolveOperatorAction={actions.resolveOperator}
           onResolveInboundEvent={actions.resolveInbound}
         />
-      ) : status.isFetching ? (
+      ) : status.data ? null : status.isFetching ? (
         <section className={`card ${styles['loading-card']}`} role="status">
           <p>Проверяем работу каналов…</p>
         </section>
@@ -84,9 +80,9 @@ export function OperationsDashboardPage() {
           <p>Состояние каналов неизвестно. Повторите проверку.</p>
         </section>
       )}
-      {status.data && (
+      {current && (
         <MessageFlowControl
-          status={status.data}
+          status={current}
           control={control.data}
           controlLoading={control.isFetching}
           pendingChannel={actions.intake.pending}

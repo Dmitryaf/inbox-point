@@ -13,12 +13,17 @@ it('recovers an initial failed read and retains stale status as unknown after a 
   renderApp('/ops');
   await screen.findByText('Состояние каналов неизвестно. Повторите проверку.');
   expect(screen.queryByText('Проверяем работу каналов…')).toBeNull();
-  api.state.status.state = 'healthy';
+  api.state.status.state = 'attention';
+  Object.assign(api.state.status.deliveries.incidents[0]!, {
+    retryAllowed: false,
+    outcomeUnknown: true,
+  });
+  api.state.status.deliveries.uncertain = 1;
   api.overrides.set('/api/ops/status', () =>
     Promise.resolve(response(api.state.status)),
   );
   fireEvent.click(screen.getByRole('button', { name: 'Повторить проверку' }));
-  await screen.findByText('Всё работает');
+  await screen.findByText('Нужно проверить');
   expect(screen.getByRole('link', { name: 'К сбоям доставки' })).toBeDefined();
   api.overrides.set('/api/ops/status', () =>
     Promise.resolve(
@@ -28,9 +33,33 @@ it('recovers an initial failed read and retains stale status as unknown after a 
   fireEvent.click(screen.getByRole('button', { name: 'Обновить' }));
   await screen.findByText('Состояние неизвестно');
   expect(screen.getByText(/Показаны последние данные от/)).toBeDefined();
-  expect(screen.queryByText('Всё работает')).toBeNull();
+  expect(screen.queryByText('Нужно проверить')).toBeNull();
   expect(screen.queryByRole('link', { name: 'К сбоям доставки' })).toBeNull();
   expect(screen.getAllByRole('alert')).toHaveLength(1);
+  expect(
+    screen.queryByRole('button', { name: 'Не получено — повторить' }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Сообщение получено' }),
+  ).toBeNull();
+  expect(screen.queryByText('Управление сообщениями')).toBeNull();
+  api.overrides.set('/api/ops/status', () =>
+    Promise.resolve(response(api.state.status)),
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Повторить проверку' }));
+  await screen.findByRole('button', { name: 'Не получено — повторить' });
+  expect(api.commands).toHaveLength(0);
+});
+
+it('reports the full delivery count and separates uncertain outcomes from a limited page', async () => {
+  const api = mockOperations();
+  api.state.status.deliveries.failed = 21;
+  api.state.status.deliveries.uncertain = 1;
+  renderApp('/ops');
+  await screen.findByText(/Проблем с доставкой: 21/);
+  expect(screen.queryByText('Не доставлены')).toBeNull();
+  expect(screen.getByText('Из них требуют проверки')).toBeDefined();
+  await screen.findByText('Обращений для ответа здесь нет.');
 });
 
 it('runs exactly one 30-second polling timer, preserves the conversation node and stops on unmount', async () => {
