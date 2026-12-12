@@ -1,3 +1,12 @@
+.back {
+  display: none;
+}
+@media (max-width: 699px) {
+  .back {
+    display: block;
+    justify-self: start;
+  }
+}
 .operator-conversation {
   border: 1px solid var(--color-border);
   border-radius: 0.9rem;
@@ -33,8 +42,9 @@
   gap: 0.65rem;
   list-style: none;
   margin: 0;
-  max-height: min(32rem, 50vh);
+  max-height: clamp(14rem, 100dvh - 26rem, 42rem);
   overflow-y: auto;
+  overflow-anchor: none;
   padding: 0;
 }
 

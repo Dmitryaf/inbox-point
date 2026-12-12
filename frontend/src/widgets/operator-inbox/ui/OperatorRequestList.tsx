@@ -18,6 +18,7 @@ export function OperatorRequestList({
       {requests.map((request) => (
         <button
           key={request.id}
+          id={request.id === selectedId ? 'active-request' : undefined}
           className={`${styles['operator-request-button']} ${request.id === selectedId ? styles['operator-request-button--selected'] : ''}`}
           type="button"
           aria-pressed={request.id === selectedId}

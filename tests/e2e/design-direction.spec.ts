@@ -440,6 +440,13 @@ for (const width of [390, 1280]) {
       expect(conversationBox!.x).toBeGreaterThan(listBox!.x + listBox!.width);
     }
     const messages = page.getByRole('list', { name: 'Переписка' });
+    await expect
+      .poll(() =>
+        messages.evaluate((el) =>
+          Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight),
+        ),
+      )
+      .toBeLessThan(2);
     await messages.press('End');
     await expect(messages).toBeFocused();
     await expect(messages).toHaveCSS('outline-width', '3px');
@@ -468,6 +475,10 @@ for (const width of [390, 1280]) {
     await expect(
       page.locator('[class*="_operator-message-list_"] li'),
     ).toHaveCount(24);
+    if (width === 390) {
+      await page.getByRole('button', { name: 'К списку обращений' }).click();
+      await expect(list.getByRole('button').nth(1)).toBeFocused();
+    }
     await selected.press('Enter');
     await expect(page.getByLabel('Ответ', { exact: true })).toHaveValue(
       'Подскажем время занятия.',

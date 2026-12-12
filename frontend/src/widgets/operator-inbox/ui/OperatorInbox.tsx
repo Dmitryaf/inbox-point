@@ -15,6 +15,10 @@ export function OperatorInbox({
   return (
     <>
       <AsyncMessage kind="error" text={state.actionError} />
+      <AsyncMessage kind="success" text={state.notice} />
+      {state.loaded && !state.readError && !state.requests.length && (
+        <p role="status">Обращений для ответа здесь нет.</p>
+      )}
       {state.requests.length > 0 && (
         <section
           className={`card ${styles['operator-inbox']}`}
@@ -38,13 +42,25 @@ export function OperatorInbox({
               {state.requestsCursor ? '+' : ''}
             </span>
           </header>
-          <AsyncMessage kind="success" text={state.notice} />
+
           <div className={styles['operator-inbox-layout']}>
             <div>
               <OperatorRequestList
                 requests={state.requests}
                 selectedId={state.selectedId}
-                onSelect={inbox.select}
+                onSelect={(id) => {
+                  inbox.select(id);
+                  if (window.matchMedia?.('(max-width: 699px)').matches) {
+                    requestAnimationFrame(() => {
+                      document
+                        .getElementById('selected-request')
+                        ?.focus({ preventScroll: true });
+                      document
+                        .getElementById('selected-conversation')
+                        ?.scrollIntoView?.({ block: 'start' });
+                    });
+                  }
+                }}
               />
               <AsyncMessage kind="error" text={state.moreRequestsError} />
               {state.requestsCursor && (
@@ -53,7 +69,7 @@ export function OperatorInbox({
                   disabled={
                     state.loading ||
                     state.moreRequestsLoading ||
-                    state.actionPending
+                    Boolean(state.pending)
                   }
                   onClick={inbox.loadMore}
                 >

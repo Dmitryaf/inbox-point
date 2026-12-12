@@ -13,7 +13,8 @@ export interface InboxState {
   messagesError: string;
   readError: string;
   loading: boolean;
-  actionPending: boolean;
+  loaded: boolean;
+  pending: { requestId: string; kind: 'reply' | 'close' } | undefined;
   actionError: string;
   notice: string;
   drafts: Record<string, string>;
@@ -56,7 +57,8 @@ export function initialInbox(): InboxState {
     messagesError: '',
     readError: '',
     loading: false,
-    actionPending: false,
+    loaded: false,
+    pending: undefined,
     actionError: '',
     notice: '',
     drafts: {},

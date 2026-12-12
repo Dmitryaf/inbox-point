@@ -43,7 +43,9 @@ it.each([false, true])(
       pending.resolve(response({ queued: true }));
       await pending.promise;
     });
-    await screen.findByText(/Ответ сохранён для отправки/);
+    expect(
+      (await screen.findByText(/Ответ сохранён для отправки/)).textContent,
+    ).toContain('A · VK');
     expect(screen.getByLabelText<HTMLTextAreaElement>('Ответ').value).toBe(
       'Draft B',
     );

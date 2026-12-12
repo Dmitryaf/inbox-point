@@ -23,6 +23,14 @@ export async function executeInboxAction(
   }
   const generation = lifetime.generation;
   const current = () => lifetime.active && lifetime.generation === generation;
+  const recipient = get().requests.find((item) => item.id === requestId);
+  if (!recipient) {
+    return;
+  }
+  const destination =
+    (recipient.displayName?.trim() ? recipient.displayName : 'Без имени') +
+    ' · ' +
+    (recipient.channel === 'vk' ? 'VK' : 'Telegram');
   const failed = lifetime.failedReplies[requestId];
   const attempt =
     kind === 'reply' &&
@@ -33,7 +41,7 @@ export async function executeInboxAction(
   const draftSnapshot = get().drafts[requestId];
   let confirmed = false;
   lifetime.command = true;
-  patch({ actionPending: true, actionError: '', notice: '' });
+  patch({ pending: { requestId, kind }, actionError: '', notice: '' });
   await client.cancelQueries({ queryKey: key });
   lifetime.refreshVersion++;
   lifetime.messagesVersion++;
@@ -61,9 +69,11 @@ export async function executeInboxAction(
     patch({
       drafts,
       notice:
-        kind === 'reply'
+        destination +
+        ' — ' +
+        (kind === 'reply'
           ? 'Ответ сохранён для отправки. Результат появится рядом с сообщением.'
-          : 'Обращение закрыто.',
+          : 'Обращение закрыто.'),
     });
     await refreshInbox(context);
   } catch (cause: unknown) {
@@ -79,13 +89,18 @@ export async function executeInboxAction(
       await refreshInbox(context);
     }
     if (current()) {
-      patch({ actionError: message });
+      patch({
+        actionError:
+          !get().selectedId || get().selectedId === requestId
+            ? message
+            : destination + ' — ' + message,
+      });
     }
     return;
   } finally {
     if (current()) {
       lifetime.command = false;
-      patch({ actionPending: false });
+      patch({ pending: undefined });
     }
   }
 }

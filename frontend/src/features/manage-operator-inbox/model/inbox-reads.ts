@@ -87,7 +87,12 @@ export async function refreshInbox(context: InboxContext): Promise<string> {
     )
       ? get().selectedId
       : (requests[0]?.id ?? '');
-    patch({ requests, selectedId, requestsCursor: result.nextCursor });
+    patch({
+      loaded: true,
+      requests,
+      selectedId,
+      requestsCursor: result.nextCursor,
+    });
     await refreshMessages(context);
     return '';
   } catch (cause: unknown) {

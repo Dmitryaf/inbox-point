@@ -1,3 +1,4 @@
+import { useMessageScroll } from '@frontend/widgets/operator-inbox/model/use-message-scroll';
 import type { useOperatorInbox } from '@frontend/features/manage-operator-inbox/model/use-operator-inbox';
 import { formatShortDateTime } from '@frontend-common/shared/lib/format-date-time';
 import { deliveryLabel } from '@frontend-common/entities/operations/lib/message-presentation';
@@ -9,9 +10,9 @@ export function OperatorHistory({
   inbox: ReturnType<typeof useOperatorInbox>;
 }) {
   const { state } = inbox;
+  const { list, onScroll, unread, goToEnd } = useMessageScroll(state.messages);
   return (
     <>
-      {' '}
       <AsyncMessage kind="error" text={state.moreMessagesError} />
       {state.messagesCursor && (
         <button
@@ -20,7 +21,7 @@ export function OperatorHistory({
             state.loading ||
             state.messagesLoading ||
             state.moreMessagesLoading ||
-            state.actionPending
+            Boolean(state.pending)
           }
           onClick={inbox.loadOlder}
         >
@@ -46,6 +47,8 @@ export function OperatorHistory({
       {state.messages.length > 0 ? (
         <ol
           className={styles['operator-message-list']}
+          ref={list}
+          onScroll={onScroll}
           aria-label="Переписка"
           tabIndex={0}
         >
@@ -80,6 +83,11 @@ export function OperatorHistory({
       ) : inbox.ready ? (
         <p className={styles['operator-inbox-empty']}>Сообщений пока нет.</p>
       ) : null}
+      {unread && state.messages.length > 0 && (
+        <button className="quiet" type="button" onClick={goToEnd}>
+          К новым сообщениям
+        </button>
+      )}
     </>
   );
 }

@@ -15,7 +15,13 @@ export function OperatorConversation({
   function close() {
     if (
       window.confirm(
-        'Закрыть обращение? Чтобы обратиться снова, клиенту нужно будет выбрать «Задать вопрос» и написать сообщение.',
+        'Закрыть обращение «' +
+          (request.displayName?.trim() ? request.displayName : 'Без имени') +
+          '» (' +
+          (request.channel === 'vk' ? 'VK' : 'Telegram') +
+          ')? ' +
+          (draft.trim() ? 'Несохранённый ответ будет потерян. ' : '') +
+          'Чтобы обратиться снова, клиенту нужно будет выбрать «Задать вопрос» и написать сообщение.',
       )
     ) {
       inbox.close();
@@ -23,12 +29,20 @@ export function OperatorConversation({
   }
   return (
     <article
+      id="selected-conversation"
       className={styles['operator-conversation']}
       aria-label="Выбранное обращение"
     >
+      <button
+        type="button"
+        className={'quiet ' + styles.back}
+        onClick={() => document.getElementById('active-request')?.focus()}
+      >
+        К списку обращений
+      </button>
       <header className={styles['operator-conversation-heading']}>
         <div>
-          <h3>
+          <h3 tabIndex={-1} id="selected-request">
             {request.displayName?.length ? request.displayName : 'Без имени'}
           </h3>
           <p>{request.channel === 'telegram' ? 'Telegram' : 'VK'}</p>
@@ -36,10 +50,13 @@ export function OperatorConversation({
         <button
           className="secondary-button"
           type="button"
-          disabled={state.actionPending || !inbox.ready}
+          disabled={Boolean(state.pending) || !inbox.ready}
           onClick={close}
         >
-          Закрыть обращение
+          {state.pending?.kind === 'close' &&
+          state.pending.requestId === request.id
+            ? 'Закрываем…'
+            : 'Закрыть обращение'}
         </button>
       </header>
       <OperatorHistory inbox={inbox} />
@@ -63,9 +80,12 @@ export function OperatorConversation({
           <span>{draft.length} / 4000</span>
           <button
             type="submit"
-            disabled={state.actionPending || !inbox.ready || !draft.trim()}
+            disabled={Boolean(state.pending) || !inbox.ready || !draft.trim()}
           >
-            {state.actionPending ? 'Готовим к отправке…' : 'Отправить'}
+            {state.pending?.requestId === request.id &&
+            state.pending.kind === 'reply'
+              ? 'Готовим к отправке…'
+              : 'Отправить'}
           </button>
         </div>
       </form>
