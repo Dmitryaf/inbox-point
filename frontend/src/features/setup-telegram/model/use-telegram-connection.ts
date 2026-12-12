@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   connectTelegram,
   discoverTelegramChats,
@@ -8,7 +8,7 @@ import { useSetupCommand } from '@frontend/features/channel-setup/model/use-setu
 
 export function useTelegramConnection(onConnected: () => void) {
   const [botToken, setBotToken] = useState('');
-  const tokenRevision = useRef(0);
+
   const [chats, setChats] = useState<TelegramOperatorChat[]>([]);
   const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
   const [message, setMessage] = useState(
@@ -16,20 +16,17 @@ export function useTelegramConnection(onConnected: () => void) {
   );
   const command = useSetupCommand();
   function changeToken(value: string) {
-    tokenRevision.current++;
+    command.resetResult();
+    setMessage('Проверьте токен, чтобы найти группу администраторов.');
     setBotToken(value);
     setChats([]);
     setSelectedChatId(null);
   }
   function discover() {
-    const revision = tokenRevision.current;
     void command.run(
       'discover',
       () => discoverTelegramChats(botToken.trim()),
       (result) => {
-        if (revision !== tokenRevision.current) {
-          return;
-        }
         setChats(result.chats);
         setSelectedChatId(null);
         setMessage(
@@ -59,7 +56,11 @@ export function useTelegramConnection(onConnected: () => void) {
     changeToken,
     chats,
     selectedChatId,
-    setSelectedChatId,
+    setSelectedChatId(id: number) {
+      command.resetResult();
+      setSelectedChatId(id);
+      setMessage('Группа выбрана. Проверьте её название перед подключением.');
+    },
     message,
     ...command,
     discover,

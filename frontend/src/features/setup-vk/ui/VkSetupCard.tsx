@@ -1,3 +1,5 @@
+import { SetupGuide } from '@frontend/entities/setup/ui/SetupGuide';
+import { AsyncMessage } from '@frontend/shared/ui/AsyncMessage';
 import { useState } from 'react';
 import { disconnectVk } from '@frontend-common/entities/setup/api/setup-api';
 import type { ChannelSetupStatus } from '@frontend-common/entities/setup/model/types';
@@ -21,6 +23,7 @@ export function VkSetupCard({
   const connection = useVkConnection(() => onChange(true));
   const hasConfiguration = status.source !== 'none' || Boolean(status.expected);
   const locked = !telegramConnected && !status.connected && !hasConfiguration;
+  const showGuide = !locked && !hasConfiguration && !status.locked;
   function disconnect() {
     if (
       !window.confirm(
@@ -49,12 +52,14 @@ export function VkSetupCard({
           {status.connected ? 'Подключён' : 'Не подключён'}
         </span>
       </header>
+      {showGuide && <SetupGuide channel="vk" />}
       <button
         className={`quiet ${styles['setup-toggle']}`}
         disabled={locked}
         type="button"
         aria-expanded={expanded}
         aria-controls="vk-setup-details"
+        aria-describedby={showGuide ? 'vk-owner' : undefined}
         onClick={() => setExpanded(!expanded)}
       >
         {locked
@@ -108,14 +113,7 @@ export function VkSetupCard({
                   >
                     {pending ? 'Отключаем…' : 'Отключить VK'}
                   </button>
-                  {error && (
-                    <p
-                      className={`${styles['setup-status']} ${styles['setup-status--error']}`}
-                      role="alert"
-                    >
-                      {error}
-                    </p>
-                  )}
+                  <AsyncMessage kind="error" text={error} />
                 </>
               )}
             </>

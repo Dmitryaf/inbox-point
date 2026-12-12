@@ -97,3 +97,10 @@
 .setup-options input {
   width: auto;
 }
+.guide p {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+.guide strong {
+  font-size: var(--font-size-small);
+}

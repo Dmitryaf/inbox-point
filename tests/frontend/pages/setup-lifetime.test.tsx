@@ -50,6 +50,11 @@ it('does not repeat a pending connect, retains form on failure and retries only 
     screen.getByLabelText<HTMLInputElement>('Ссылка на страницу сообщества VK')
       .value,
   ).toBe('https://vk.com/synthetic');
+  fireEvent.change(
+    screen.getByLabelText('Ключ с правами управления и сообщений'),
+    { target: { value: token + '-new' } },
+  );
+  expect(screen.queryByRole('alert')).toBeNull();
   api.overrides.set('/api/setup/vk/connect', () => {
     count++;
     return Promise.resolve(response({ connected: true }));
@@ -96,3 +101,25 @@ it.each([200, 401])(
     expect(count).toBe(1);
   },
 );
+it('discards late discovery failures for a replaced token', async () => {
+  const api = mockSetup();
+  const pending = Promise.withResolvers<FakeResponse>();
+  api.overrides.set('/api/setup/telegram/discover', () => pending.promise);
+  renderApp('/setup');
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Подключить Telegram' }),
+  );
+  const input = screen.getByLabelText(/Токен бота/);
+  fireEvent.change(input, { target: { value: token } });
+  const find = screen.getByRole('button', {
+    name: 'Проверить токен и найти группу',
+  });
+  fireEvent.click(find);
+  fireEvent.change(input, { target: { value: token + '-new' } });
+  await act(async () => {
+    pending.resolve(response({ message: 'Ошибка старого токена' }, 400));
+    await pending.promise;
+  });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(find.hasAttribute('disabled')).toBe(false);
+});

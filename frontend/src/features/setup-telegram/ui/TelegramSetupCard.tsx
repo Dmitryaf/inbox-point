@@ -1,3 +1,4 @@
+import { SetupGuide } from '@frontend/entities/setup/ui/SetupGuide';
 import { useState } from 'react';
 import { disconnectTelegram } from '@frontend-common/entities/setup/api/setup-api';
 import type { ChannelSetupStatus } from '@frontend-common/entities/setup/model/types';
@@ -16,6 +17,11 @@ export function TelegramSetupCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const { pending, error, run } = useSetupCommand();
+  const showGuide =
+    !status.connected &&
+    status.source === 'none' &&
+    !status.expected &&
+    !status.locked;
   function disconnect() {
     if (
       vkConfigured ||
@@ -43,11 +49,13 @@ export function TelegramSetupCard({
           {status.connected ? 'Подключён' : 'Не подключён'}
         </span>
       </header>
+      {showGuide && <SetupGuide channel="telegram" />}
       <button
         className={`quiet ${styles['setup-toggle']}`}
         type="button"
         aria-expanded={expanded}
         aria-controls="telegram-setup-details"
+        aria-describedby={showGuide ? 'telegram-owner' : undefined}
         onClick={() => setExpanded(!expanded)}
       >
         {expanded

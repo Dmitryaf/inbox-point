@@ -5,7 +5,12 @@ import { useAdminSession } from '@frontend/features/admin-auth/model/SessionProv
 
 export function useSetupCommand() {
   const { epoch, expireSession } = useAdminSession();
-  const lifetime = useRef({ active: false, generation: 0, busy: false });
+  const lifetime = useRef({
+    active: false,
+    generation: 0,
+    busy: false,
+    revision: 0,
+  });
   const [pending, setPending] = useState('');
   const [error, setError] = useState('');
   useEffect(() => {
@@ -27,20 +32,21 @@ export function useSetupCommand() {
       return;
     }
     const generation = owner.generation;
+    const revision = owner.revision;
     owner.busy = true;
     setPending(name);
     setError('');
     const current = () => owner.active && owner.generation === generation;
     try {
       const result = await action();
-      if (current()) {
+      if (current() && revision === owner.revision) {
         accept(result);
       }
     } catch (cause: unknown) {
       if (current()) {
         if (cause instanceof HttpError && cause.status === 401) {
           expireSession(epoch);
-        } else {
+        } else if (revision === owner.revision) {
           setError(errorMessage(cause));
         }
       }
@@ -51,5 +57,9 @@ export function useSetupCommand() {
       }
     }
   }
-  return { pending, error, run };
+  function resetResult() {
+    lifetime.current.revision++;
+    setError('');
+  }
+  return { pending, error, run, resetResult };
 }

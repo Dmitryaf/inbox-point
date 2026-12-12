@@ -18,9 +18,15 @@ export function useVkConnection(onConnected: () => void) {
   }
   return {
     accessToken,
-    setAccessToken,
+    setAccessToken: (value: string) => {
+      command.resetResult();
+      setAccessToken(value);
+    },
     community,
-    setCommunity,
+    setCommunity: (value: string) => {
+      command.resetResult();
+      setCommunity(value);
+    },
     ...command,
     connect,
   };

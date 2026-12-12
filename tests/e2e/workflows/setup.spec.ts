@@ -39,6 +39,7 @@ for (const width of [390, 1280]) {
         'Группа сотрудников с длинным названием для проверки интерфейса',
       )
       .check();
+    await expect(page.getByRole('alert')).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`telegram-discovery-${width}.png`),
       fullPage: true,
@@ -65,6 +66,7 @@ for (const width of [390, 1280]) {
     await page
       .getByLabel('Ключ с правами управления и сообщений')
       .fill(vkToken);
+    await expect(page.getByRole('alert')).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`vk-rights-${width}.png`),
       fullPage: true,
