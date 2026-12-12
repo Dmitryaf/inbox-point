@@ -12,9 +12,17 @@ export function ContentWorkspace() {
         </p>
       )}
       {editor.notice && (
-        <p className="message message--success" role="status">
-          {editor.notice}
-        </p>
+        <div className="message message--success">
+          <span role="status">{editor.notice}</span>
+          {!editor.dirty && (
+            <details>
+              <summary>Что будет со старыми кнопками?</summary>
+              Кнопки обновятся со следующим ответом бота. Если клиент нажмёт
+              кнопку из недавней версии меню, бот покажет актуальные варианты
+              без создания обращения.
+            </details>
+          )}
+        </div>
       )}
       {editor.historyError && (
         <p className="message message--error" role="alert">

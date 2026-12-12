@@ -92,6 +92,7 @@ it('keeps later input dirty, submits once and uses the acknowledged version for 
   expect(
     screen.getByLabelText<HTMLInputElement>('Название организации').value,
   ).toBe('Второе изменение');
+  expect(screen.getByText(/Предыдущие изменения сохранены/)).toBeDefined();
   api.overrides.set('/api/manage/content', original);
   save();
   await screen.findByText('Все изменения сохранены');

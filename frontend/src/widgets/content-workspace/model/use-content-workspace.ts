@@ -98,7 +98,7 @@ export function useContentWorkspace() {
   function edit(change: Partial<ContentDraft>): void {
     const draft = lifetime.current.state.draft;
     if (draft) {
-      patch({ draft: { ...draft, ...change } });
+      patch({ draft: { ...draft, ...change }, notice: '' });
     }
   }
   return { ...state, ...operations, edit, dirty: isDirty(state) };

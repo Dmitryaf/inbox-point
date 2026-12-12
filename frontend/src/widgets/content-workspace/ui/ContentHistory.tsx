@@ -1,12 +1,31 @@
+import { useLayoutEffect, useRef } from 'react';
+import { RestoreConfirmation } from './RestoreConfirmation';
 import type { useContentWorkspace } from '@frontend/widgets/content-workspace/model/use-content-workspace';
 import { ContentRevision } from '@frontend/entities/content/ui/ContentRevision';
 import styles from '@frontend/widgets/content-workspace/styles/content-history.module.css';
 
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
 export function ContentHistory({
   editor,
 }: {
   editor: ReturnType<typeof useContentWorkspace>;
 }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const origin = useRef<HTMLButtonElement>(null);
+  const revision = editor.reviewedRevision;
+  const change = editor.history.find((item) => item.revision === revision);
+  useLayoutEffect(() => {
+    if (revision) {
+      title.current?.focus();
+    }
+  }, [revision]);
+  function cancel() {
+    editor.cancelPreview();
+    origin.current?.focus();
+  }
   return (
     <section className="card">
       <div className={styles.header}>
@@ -37,11 +56,8 @@ export function ContentHistory({
             key={`${change.changedAt}-${change.revision ?? index}`}
           >
             <span className={styles.details}>
-              {new Intl.DateTimeFormat('ru-RU', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }).format(new Date(change.changedAt))}{' '}
-              · Версия {change.revision ?? 'неизвестна'}
+              {dateFormat.format(new Date(change.changedAt))} · Версия{' '}
+              {change.revision ?? 'неизвестна'}
             </span>
             {index === 0 ? (
               <small className="status-pill status-pill--neutral">
@@ -53,7 +69,8 @@ export function ContentHistory({
                   className="quiet"
                   type="button"
                   disabled={editor.saving || editor.restoring}
-                  onClick={() => {
+                  onClick={(event) => {
+                    origin.current = event.currentTarget;
                     void editor.previewRevision(change.revision!);
                   }}
                 >
@@ -65,41 +82,32 @@ export function ContentHistory({
         ))}
       </ol>
       {editor.previewLoading && <p role="status">Загружаем версию…</p>}
-      {(editor.previewLoading || editor.preview) && (
+      {editor.previewLoading && (
         <button
           type="button"
           className="quiet"
           disabled={editor.restoring}
-          onClick={editor.cancelPreview}
+          onClick={cancel}
         >
           Отмена
         </button>
       )}
       {editor.preview && (
         <section aria-label="Просмотр версии">
-          <ContentRevision snapshot={editor.preview} />
-          <p>
-            Заменить все разделы, включая скрытые, этой версией? После
-            восстановления информация сразу появится в Telegram и VK.
-          </p>
-          {editor.dirty && (
-            <p className="warning-text">
-              Несохранённые изменения будут потеряны.
-            </p>
-          )}
+          <h2 tabIndex={-1} ref={title}>
+            Версия {revision}
+            {change && ' · ' + dateFormat.format(new Date(change.changedAt))}
+          </h2>
           <button
             type="button"
-            disabled={
-              editor.restoring || editor.saving || editor.previewLoading
-            }
-            onClick={() => {
-              if (editor.reviewedRevision) {
-                void editor.restore(editor.reviewedRevision);
-              }
-            }}
+            className="quiet"
+            disabled={editor.restoring}
+            onClick={cancel}
           >
-            {editor.restoring ? 'Восстанавливаем…' : 'Да, восстановить'}
+            Назад к списку
           </button>
+          <ContentRevision snapshot={editor.preview} />
+          <RestoreConfirmation editor={editor} cancel={cancel} />
         </section>
       )}
     </section>

@@ -12,10 +12,10 @@ import {
 
 async function review() {
   fireEvent.click(screen.getByRole('button', { name: 'История' }));
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Посмотреть версию' }),
-  );
+  const open = await screen.findByRole('button', { name: 'Посмотреть версию' });
+  fireEvent.click(open);
   await screen.findByRole('button', { name: 'Да, восстановить' });
+  return open;
 }
 
 it('reports saved when concurrent input already matches the restored document', async () => {
@@ -43,12 +43,14 @@ it('requires preview and explicit confirmation, restores the full revision, and 
   const api = await mountEditor();
   openInitialGroup();
   change('group-time-group-0', 'Вторник, 20:00');
-  await review();
+  const origin = await review();
   expect(api.commands).toHaveLength(0);
   expect(
     screen.getByText('Несохранённые изменения будут потеряны.'),
   ).toBeDefined();
+  expect(document.activeElement?.textContent).toMatch(/^Версия 1\b/u);
   fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  expect(document.activeElement).toBe(origin);
   expect(api.commands).toHaveLength(0);
   fireEvent.click(screen.getByRole('button', { name: 'Посмотреть версию' }));
   await screen.findByRole('button', { name: 'Да, восстановить' });

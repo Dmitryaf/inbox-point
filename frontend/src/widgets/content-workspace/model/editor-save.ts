@@ -42,17 +42,22 @@ export function createEditorSave(
       }
       const saved = normalizeContentDraft(result.content);
       const latest = lifetime.current.state.draft;
+      const latestSnapshot = latest && snapshotContent(latest);
+      const savedSnapshot = snapshotContent(saved);
       patch({
         version: result.version,
-        savedSnapshot: snapshotContent(saved),
-        ...(latest && snapshotContent(latest) === submittedSnapshot
+        savedSnapshot,
+        ...(latestSnapshot === submittedSnapshot
           ? {
               draft: saved,
               draftRevision: lifetime.current.state.draftRevision + 1,
             }
           : {}),
         notice:
-          'Информация сохранена. Новые ответы доступны сразу. Открытые у клиентов кнопки обновятся со следующим ответом бота. Если клиент нажмёт кнопку из недавней версии меню, бот покажет актуальные варианты без создания обращения.',
+          latestSnapshot !== submittedSnapshot &&
+          latestSnapshot !== savedSnapshot
+            ? 'Предыдущие изменения сохранены. Новые правки ещё не сохранены.'
+            : 'Информация сохранена. Новые ответы доступны сразу.',
       });
       cache.setQueryData([...editorKey(epoch), 'content'], result);
       cache.setQueryData(
