@@ -43,3 +43,7 @@ npm run check:e2e
 The Spring Boot application and Java tests are in `backend/`. The React interface is in `frontend/src/`, and Playwright exercises it against the packaged Java application.
 
 [MIT License](LICENSE)
+
+## Инженерная документация
+
+[Карта проекта](docs/README.md) · [Инструкции для разработки](AGENTS.md) · [OpenSpec](openspec/config.yaml)

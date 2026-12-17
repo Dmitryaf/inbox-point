@@ -1,6 +1,5 @@
 .local/
 .ai-rules/
-AGENTS.md
 ROADMAP.md
 PROJECT_PLAN.md
 
@@ -26,3 +25,6 @@ data/
 
 logs/
 *.log
+
+# Machine-local OpenSpec settings
+/openspec/SETUP.local.json

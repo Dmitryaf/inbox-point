@@ -1,0 +1,15 @@
+# Хранение и восстановление
+
+Начинайте с типа состояния. Если после обновления исчезла настройка, перенос одного файла SQLite не воспроизводит весь экземпляр.
+
+| Состояние | Источник | Граница восстановления |
+|---|---|---|
+| Обращения, реплики, действия, курсоры, аналитика, привязки | [`schema-v17.sql`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/resources/db/sqlite/schema-v17.sql) | Согласованный снимок базы. Не копировать открытый основной файл отдельно от WAL. |
+| Опубликованные ответы и ревизии | [`ContentSettingsFile.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/content/ContentSettingsFile.java) | `content-settings.json` рядом с БД. Сохранять вместе с документом его версию и историю. |
+| Паузы и ожидание каналов | [`LocalServiceControl.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/operations/LocalServiceControl.java) | `service-control.json` переносится при наличии в снимке. |
+| Доступ к площадке | [`ChannelSettings.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/operations/ChannelSettings.java) | Настройки каналов или переменные окружения, отдельный защищённый процесс. |
+| Сеансы | [`AdminSessions.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/admin/AdminSessions.java) и [`SqliteAdminSessions.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/persistence/SqliteAdminSessions.java) | Текущие сеансы и запомненные устройства живут по разным правилам. Восстановление инвалидирует запомненные сеансы. |
+
+[`SqliteSchema.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/persistence/SqliteSchema.java) отвечает за создание и миграции. Сверяйте итоговый DDL и переход со старой версии. [`SqliteStartupRecovery.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/persistence/SqliteStartupRecovery.java) разбирает работу, прерванную между захватом и фиксацией результата. [`SqliteRetention.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/main/java/com/inboxpoint/persistence/SqliteRetention.java) очищает содержимое достаточно старых закрытых разговоров, учитывая незавершённые доставки и удержанные сообщения.
+
+**При изменении поля** проверить пустую базу, существующую схему, восстановление из копии и чтение после перезапуска. Важны [`SqliteSchemaTest.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/test/java/com/inboxpoint/persistence/SqliteSchemaTest.java), [`SqliteRetentionTest.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/test/java/com/inboxpoint/persistence/SqliteRetentionTest.java) и [`ServiceSnapshotTest.java`](https://github.com/Dmitryaf/inbox-point/blob/main/backend/src/test/java/com/inboxpoint/persistence/ServiceSnapshotTest.java). Связи таблиц — в [справочнике](../reference/data-model.md), эксплуатация — в [инструкции](../OPERATIONS.md).
