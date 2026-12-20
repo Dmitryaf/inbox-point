@@ -1,6 +1,4 @@
 .local/
-.ai-rules/
-AGENTS.md
 ROADMAP.md
 PROJECT_PLAN.md
 
@@ -26,3 +24,19 @@ data/
 
 logs/
 *.log
+
+# Shared project instructions and skills override older local exclusions.
+!/AGENTS.md
+!/openspec/
+!/.agents/
+!/.agents/skills/
+!/.agents/skills/*/
+!/.agents/skills/**
+/.agents/skills/*.local.*
+
+# Machine-local OpenSpec settings
+/openspec/SETUP.local.json
+
+# Local Impeccable runtime and project cache
+/.impeccable/
+/.agents/skills/impeccable/scripts/bin/
