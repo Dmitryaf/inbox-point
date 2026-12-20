@@ -20,7 +20,14 @@ function restrictedImports(...patterns) {
 
 export default tseslint.config(
   {
-    ignores: ['.ai-rules/**', '.local/**', 'coverage/**', 'dist/**'],
+    ignores: [
+      '.ai-rules/**',
+      '.agents/**',
+      '.local/**',
+      '.tmp/**',
+      'coverage/**',
+      'dist/**',
+    ],
   },
   {
     files: ['frontend/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],

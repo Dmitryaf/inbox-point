@@ -1,5 +1,7 @@
 # Inbox Point
 
+[Запуск и задачи](docs/README.md) · [Сбой, обновление и восстановление](docs/OPERATIONS.md) · [Правила для агентов](AGENTS.md)
+
 Self-hosted customer messaging for Telegram and VK. Customers stay in their messenger; staff reply in a private Telegram group with a topic for each customer.
 
 Java 25 · Spring Boot · SQLite · React · TypeScript

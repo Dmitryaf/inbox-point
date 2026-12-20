@@ -9,3 +9,8 @@ frontend/public/favicon.svg
 node_modules/
 .tmp/
 package-lock.json
+/standard.lock.json
+/scripts/tasks.mjs
+/scripts/skills.lock.json
+# OpenSpec task fields require exactly two leading spaces.
+/openspec/changes/*/tasks.md
