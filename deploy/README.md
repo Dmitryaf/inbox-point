@@ -44,7 +44,7 @@ Replace placeholders and protect keys. Keep the proxy reachable only from the ap
 
 ## Health and incident handling
 
-Check local and public `/health` and `/ready`. Readiness includes channel expectations, delivery worker, queue and inbound/operator incidents. A process health response alone does not establish channel delivery.
+Check local and public `/health` and `/ready`. Run `bash deploy/check-instance.sh 3101` with the actual loopback port and then `bash deploy/check-instance.sh https://messages.example.com` with the instance origin. See the [operator guide](../docs/OPERATIONS.md) for recovery. Readiness includes channel expectations, delivery worker, queue and inbound/operator incidents. A process health response alone does not establish channel delivery.
 
 Use an independent HTTPS monitor and alert destination. Install Java 25 and place the packaged application at `/opt/inbox-point-monitor/inbox-point.jar` for the systemd template. Configure it with [.env.monitor.example](../.env.monitor.example) and [the service template](systemd/inbox-point-availability-monitor.service.example).
 
@@ -69,7 +69,7 @@ The application JAR supports `snapshot-create`, `snapshot-verify <snapshot-path>
 Run the supplied updater from the repository with the intended target branch/remote already configured:
 
 ```sh
-./deploy/update-instance.sh \
+bash deploy/update-instance.sh \
   --project organization \
   --env /secure/organization.env \
   --public-url https://messages.example.com

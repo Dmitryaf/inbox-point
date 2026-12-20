@@ -24,12 +24,11 @@ if (!bash) {
   process.exit(1);
 }
 
-const result = spawnSync(
-  bash,
-  ['tests/deploy/update-instance.test.sh', 'deploy/update-instance.sh'],
-  { stdio: 'inherit' },
-);
-if (result.error) {
-  throw result.error;
+for (const script of [
+  'tests/deploy/check-instance.test.sh',
+  'tests/deploy/update-instance.test.sh',
+]) {
+  const result = spawnSync(bash, [script], { stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
 }
-process.exit(result.status ?? 1);
