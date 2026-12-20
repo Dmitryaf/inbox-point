@@ -72,5 +72,10 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "skills@1.9.1": {
+      "tar": "8.1.8"
+    }
   }
 }
