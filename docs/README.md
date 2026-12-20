@@ -2,6 +2,13 @@
 
 [Сбой, обновление и копии](OPERATIONS.md) · [Карта кода](PROJECT_MAP.md) · [Приёмка сервиса](../openspec/changes/verify-service-readiness/tasks.md)
 
+## Продукт и план
+
+Inbox Point связывает клиента в Telegram или VK с оператором в закрытой группе Telegram. У каждого клиента своя тема. Путь сообщения и границы модулей описаны в [карте кода](PROJECT_MAP.md), хранение состояния — в [схеме SQLite](reference/data-model.md).
+
+1. Для проверки готовности начните с [критериев сервиса](../openspec/changes/verify-service-readiness/specs/service-readiness/spec.md) и [решений](../openspec/changes/verify-service-readiness/design.md). В [плане приёмки](../openspec/changes/verify-service-readiness/tasks.md) отдельно проверяются восстановление готовности, обмен через тестовые каналы и восстановление копии.
+2. Для самостоятельного запуска и возврата после паузы откройте [сценарий](../openspec/changes/project-work/specs/independent-work/spec.md) и [рабочий план](../openspec/changes/project-work/tasks.md). Новую задачу запишите туда один раз. Для продолжения найдите её по ID и прочитайте поле «Дальше».
+
 ## Запустить на своём компьютере
 
 В чистой копии откройте терминал в папке с `package.json`. Проверьте `node -v` (24.20.x), `npm -v` (11.x) и `java -version` (JDK 25). При нескольких JDK проверьте также `JAVA_HOME`. В PowerShell вместо `npm` доступен `npm.cmd`.
