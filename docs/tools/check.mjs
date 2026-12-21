@@ -145,7 +145,9 @@ export function validate({ pages, read, routes, endpoints, tables }) {
       } else {
         if (
           /^openspec\//.test(local) ||
-          ['AGENTS.md', 'standard.lock.json'].includes(local)
+          ['AGENTS.md', 'standard.lock.json', 'docs/project.json'].includes(
+            local,
+          )
         ) {
           if (read(local) === undefined)
             errors.push(name + ' отсутствует ' + local);

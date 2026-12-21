@@ -14,3 +14,6 @@ package-lock.json
 /scripts/skills.lock.json
 # OpenSpec task fields require exactly two leading spaces.
 /openspec/changes/*/tasks.md
+/scripts/docs-check.mjs
+/scripts/docs.lock.json
+/docs/project.json

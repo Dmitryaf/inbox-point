@@ -1,0 +1,36 @@
+{
+  "repository": "messenger-handoff",
+  "branch": "main",
+  "map": "docs/PROJECT_MAP.md",
+  "guides": [
+    "docs/README.md",
+    "docs/OPERATIONS.md",
+    "docs/PROJECT_MAP.md"
+  ],
+  "routes": {
+    "start": "docs/README.md#Запустить на своём компьютере",
+    "restart": "docs/OPERATIONS.md#Перезапустить существующий экземпляр",
+    "diagnostics": "docs/OPERATIONS.md#Найти причину без изменений на сервере",
+    "restore": "docs/OPERATIONS.md#Создать копию и проверить восстановление",
+    "tasks": "docs/README.md#Записать задачу или вернуться к работе",
+    "map": "docs/PROJECT_MAP.md#От симптома к проверке",
+    "stage": "docs/OPERATIONS.md#Обновить стенд или рабочий экземпляр",
+    "rollback": "docs/OPERATIONS.md#Вернуться к прежней версии"
+  },
+  "watch": [
+    {
+      "revision": "49a6d2b",
+      "page": "docs/README.md",
+      "paths": [
+        "backend/src/main/java/com/inboxpoint/operations/HealthController.java"
+      ]
+    },
+    {
+      "revision": "49a6d2b",
+      "page": "docs/OPERATIONS.md",
+      "paths": [
+        "compose.yaml"
+      ]
+    }
+  ]
+}
