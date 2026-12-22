@@ -1,47 +1,35 @@
 # Inbox Point
 
-[Запуск и задачи](docs/README.md) · [Сбой, обновление и восстановление](docs/OPERATIONS.md) · [Правила для агентов](AGENTS.md)
+Клиенты пишут в Telegram или ВКонтакте. Команда отвечает из закрытой группы Telegram, а клиент получает ответ в том же диалоге, где задал вопрос. Для каждого клиента в группе создаётся отдельная тема.
 
-Self-hosted customer messaging for Telegram and VK. Customers stay in their messenger; staff reply in a private Telegram group with a topic for each customer.
+[Возможности](#возможности) · [Запуск](#запуск) · [Установка на сервер](deploy/README.md) · [Документация](docs/README.md)
 
-Java 25 · Spring Boot · SQLite · React · TypeScript
+![Редактор ответов с примером диалога](docs/screenshots/inbox-point-content.png)
 
-## Available workflows
+## Возможности
 
-- Prepared information: schedules, prices, addresses, FAQs and custom menu sections.
-- Directions and class groups, meeting times, enrollment availability and a question for an application. Staff can confirm a class application from Telegram.
-- Text questions and staff replies, closing requests and starting a new request in the existing customer topic.
-- Edit customer answers from the conversation preview, view revision history and recover unsaved edits.
-- Channel setup, pause/resume and delivery alerts. The fallback browser inbox loads active requests and earlier messages in pages.
-- Usage analytics for 7, 30 or 90 days, with Telegram/VK filters.
+- Подготовьте меню с адресами, ценами, расписанием и ответами на частые вопросы. Проверьте текст в предпросмотре диалога.
+- Откройте запись в группу и подтверждайте заявки из Telegram. Когда запись закрыта, клиент по-прежнему может задать вопрос.
+- Отвечайте на текстовые сообщения, закрывайте обращения и просматривайте историю. Для работы из браузера есть резервный список обращений.
+- Следите за доставкой сообщений и сравнивайте статистику каналов за 7, 30 или 90 дней.
 
-Closed enrollment offers a question about the group. It does not accept an enrollment application. Attachments and voice messages are not relayed as supported customer text. Answers come from prepared content or staff.
+Сервис передаёт текстовые вопросы и ответы. Голосовые сообщения и вложения не пересылаются.
 
-![Content editor with example data](docs/screenshots/inbox-point-content.png)
+[Посмотреть экран состояния каналов](docs/screenshots/inbox-point-operations.png)
 
-[View the operations dashboard](docs/screenshots/inbox-point-operations.png)
+## Запуск
 
-## Run locally
-
-Install JDK 25 and npm 11. Use the frontend toolchain version pinned in [`.nvmrc`](.nvmrc). The Maven Wrapper builds the Spring Boot application.
+Понадобятся JDK 25, Node.js [версии из .nvmrc](.nvmrc) и npm 11. В корне проекта выполните
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [channel setup](http://127.0.0.1:3000/setup), [content](http://127.0.0.1:3000/manage), [analytics](http://127.0.0.1:3000/analytics) or [operations](http://127.0.0.1:3000/ops). Development uses local access rules; production requires the configured administrator password and HTTPS.
+Откройте [настройку каналов](http://127.0.0.1:3000/setup). Затем перейдите в [редактор](http://127.0.0.1:3000/manage), [аналитику](http://127.0.0.1:3000/analytics) или [состояние сервиса](http://127.0.0.1:3000/ops).
 
-## Deployment and development
+Одна установка обслуживает одну организацию и хранит данные в отдельной базе SQLite. Для работы на сервере настройте пароль администратора и HTTPS.
 
-One instance serves one organization, with its own SQLite database and adjacent settings. See the [deployment guide](deploy/README.md) for isolation, backup and updates.
+[Развёртывание и резервные копии](deploy/README.md) · [Действия при сбое](docs/OPERATIONS.md) · [Лицензия MIT](LICENSE)
 
-```sh
-npm run check
-npx playwright install chromium
-npm run check:e2e
-```
-
-The Spring Boot application and Java tests are in `backend/`. The React interface is in `frontend/src/`, and Playwright exercises it against the packaged Java application.
-
-[MIT License](LICENSE)
+Java · Spring Boot · React · TypeScript · SQLite
